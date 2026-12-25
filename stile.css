@@ -27,7 +27,7 @@ button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select,textarea{font-family:inherit;font-size:16px;line-height:1.3;width:100%;min-height:46px;padding:10px 12px;border:1px solid light-dark(#a0978a,#6d6352);border-radius:12px;background:var(--bg);color:var(--ink)}
 input[inputmode]{text-align:right;font-variant-numeric:tabular-nums}input[aria-invalid=true]{border:2px solid var(--bad)}
-label,.f{display:block;font-size:14px;color:var(--mut)}label>input,label>select,label>textarea{margin-top:4px}
+label[hidden]{display:none!important}label,.f{display:block;font-size:14px;color:var(--mut)}label>input,label>select,label>textarea{margin-top:4px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.end{align-items:flex-end}
 .g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.g .due{grid-column:1/-1}
 .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--ink);padding:0 14px;border:1px solid var(--line);border-radius:22px;cursor:pointer}.ck:has(:checked){background:var(--yel);color:var(--dk);border-color:var(--yel)}.ck input{width:20px;min-height:20px;height:20px;margin:0;accent-color:#1f1a12}

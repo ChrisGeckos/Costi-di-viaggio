@@ -65,7 +65,8 @@ function calc(t){const o={km:0,carb:0,ped:0,allog:0,altre:0};
   for(const k of['km','carb','ped','allog','altre'])o[k]=r2(o[k]);
   o.tav=r2(t.tavoli||0);o.div=r2(o.carb+o.ped+o.allog+o.altre);o.tot=r2(o.div+o.tav);const ce=Math.round(o.div*100);
   // ogni voce di t.persone è un gruppo di p.num persone; t.quanti è quante persone siete in tutto
-  o.assegnate=t.persone.reduce((a,p)=>a+numP(p),0);const n=o.n=t.quanti>0?t.quanti:o.assegnate;o.testa=n?r2(o.div/n):0;
+  o.assegnate=t.persone.reduce((a,p)=>a+numP(p),0);const n=o.n=t.quanti>0&&!t.divTratte?t.quanti:o.assegnate; // per tratte contano solo le persone dei gruppi
+  o.testa=n?r2(o.div/n):0;
   // correzione: il costo di alcuni km passa da un gruppo a un altro
   const idx=k=>t.persone.findIndex(p=>p.id===k),cd=idx(t.corrDa),ca=idx(t.corrA);o.corr=t.persone.map(()=>0);if(t.divTratte!==false&&t.corrKm>0&&cd>=0&&ca>=0&&cd!==ca){const v=r2(litri(t,t.corrKm)*(t.prezzo||0));o.corr[cd]=-v;o.corr[ca]=v}
   let k=0;o.esatte=t.persone.map((p,j)=>{let q=0;for(let i=numP(p);i--;k++)q+=Math.floor(ce/n)+(k<ce%n?1:0);return r2(q/100+o.corr[j])});

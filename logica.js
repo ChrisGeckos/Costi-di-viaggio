@@ -48,14 +48,17 @@ function calcTratta(t,x){const km=(x.km||0)*(x.volte||1);return{km,carb:r2(litri
 const numP=p=>p.num>0?p.num:1;
 const persN=n=>n===1?'1 persona':n+' persone';
 // i tavoli contano nel totale della fiera ma non si dividono tra i partecipanti
-// divisione per tratte: x.no elenca i gruppi che non pagano la tratta; se restano fuori tutti, la pagano tutti
+// divisione per tratte: x.no elenca i gruppi che non pagano la voce; se restano fuori tutti, la pagano tutti
 const paganti=(t,x)=>{const P=t.persone.filter(p=>!(x.no||[]).includes(p.id));return P.length?P:t.persone};
 const perTratte=t=>!!t.divTratte&&t.persone.length>1;
-// quota esatta di ogni gruppo in centesimi: le persone non ancora assegnate a un gruppo pagano come le altre
-function quoteTratte(t,o){const U=Math.max(0,o.n-o.assegnate),N=o.assegnate+U,G=t.persone.map(numP),q=[...G,U].map(g=>Math.round((o.allog+o.altre)*100)*g/N);
-  for(const x of t.tratte){const c=calcTratta(t,x),P=new Set(paganti(t,x)),g=t.persone.map((p,i)=>P.has(p)?G[i]:0),W=g.reduce((a,b)=>a+b,0)+U;[...g,U].forEach((k,i)=>q[i]+=Math.round((c.carb+c.ped)*100)*k/W)}
+// le spese da dividere, una per riga: tragitti, alloggi e altre spese
+const vociSpesa=t=>[...t.tratte.filter(x=>x.km!=null||x.ped!=null).map(x=>{const c=calcTratta(t,x);return{l:'tratte',x,nome:`${x.da||'Partenza'} → ${x.a||'Arrivo'}`,carb:c.carb,ped:c.ped,imp:r2(c.carb+c.ped)}}),
+  ...t.alloggi.map(x=>({l:'alloggi',x,nome:x.nome||'Alloggio',imp:r2((x.costo||0)+(x.tasse||0))})).filter(v=>v.imp),...t.altre.map(x=>({l:'altre',x,nome:x.voce||'Altra spesa',imp:x.imp||0})).filter(v=>v.imp)];
+// quanto paga un gruppo di una voce; le persone non ancora assegnate a un gruppo contano come le altre
+const parteDi=(t,o,v,p)=>{const P=paganti(t,v.x);return P.includes(p)?v.imp*numP(p)/(P.reduce((a,q)=>a+numP(q),0)+Math.max(0,o.n-o.assegnate)):0};
+function quoteTratte(t,o){const U=Math.max(0,o.n-o.assegnate),V=vociSpesa(t),q=t.persone.map(p=>V.reduce((a,v)=>a+parteDi(t,o,v,p)*100,0));q.push(V.reduce((a,v)=>a+v.imp*100,0)-q.reduce((a,b)=>a+b,0));if(!U)q[q.length-1]=0;
   const v=q.map(x=>Math.floor(x+1e-6));let resto=Math.round(q.reduce((a,b)=>a+b,0))-v.reduce((a,b)=>a+b,0);for(const i of q.map((x,i)=>i).sort((a,b)=>(q[b]-v[b])-(q[a]-v[a])||a-b)){if(resto--<=0)break;v[i]++}
-  return v.slice(0,G.length).map(x=>x/100)}
+  return v.slice(0,t.persone.length).map(x=>x/100)}
 function calc(t){const o={km:0,carb:0,ped:0,allog:0,altre:0};
   for(const x of t.tratte){const c=calcTratta(t,x);o.km+=c.km;o.carb+=c.carb;o.ped+=c.ped}
   for(const a of t.alloggi)o.allog+=(a.costo||0)+(a.tasse||0);for(const a of t.altre)o.altre+=a.imp||0;
@@ -64,9 +67,9 @@ function calc(t){const o={km:0,carb:0,ped:0,allog:0,altre:0};
   // ogni voce di t.persone è un gruppo di p.num persone; t.quanti è quante persone siete in tutto
   o.assegnate=t.persone.reduce((a,p)=>a+numP(p),0);const n=o.n=t.quanti>0?t.quanti:o.assegnate;o.testa=n?r2(o.div/n):0;
   // correzione: il costo di alcuni km passa da un gruppo a un altro
-  const idx=k=>t.persone.findIndex(p=>p.id===k),cd=idx(t.corrDa),ca=idx(t.corrA);o.corr=t.persone.map(()=>0);if(t.corrKm>0&&cd>=0&&ca>=0&&cd!==ca){const v=r2(litri(t,t.corrKm)*(t.prezzo||0));o.corr[cd]=-v;o.corr[ca]=v}
+  const idx=k=>t.persone.findIndex(p=>p.id===k),cd=idx(t.corrDa),ca=idx(t.corrA);o.corr=t.persone.map(()=>0);if(t.divTratte!==false&&t.corrKm>0&&cd>=0&&ca>=0&&cd!==ca){const v=r2(litri(t,t.corrKm)*(t.prezzo||0));o.corr[cd]=-v;o.corr[ca]=v}
   let k=0;o.esatte=t.persone.map((p,j)=>{let q=0;for(let i=numP(p);i--;k++)q+=Math.floor(ce/n)+(k<ce%n?1:0);return r2(q/100+o.corr[j])});
-  const tr=o.tratte=perTratte(t);o.diverse=tr&&t.tratte.some(x=>paganti(t,x).length<t.persone.length);if(tr)o.esatte=quoteTratte(t,o).map((q,j)=>r2(q+o.corr[j]));
+  const tr=o.tratte=perTratte(t);o.diverse=tr&&vociSpesa(t).some(v=>paganti(t,v.x).length<t.persone.length);if(tr)o.esatte=quoteTratte(t,o).map((q,j)=>r2(q+o.corr[j]));
   o.quote=t.persone.map((p,i)=>{const m=p.modo||'esatta';if(m==='man')return p.man||0;if(m[0]==='f')return r2(+m.slice(2)*numP(p));if(m.startsWith('su')){const s=+m.slice(2);return Math.max(0,Math.ceil(r2(tr?o.esatte[i]/numP(p):o.testa+o.corr[i]/numP(p))/s-1e-9))*s*numP(p)}return o.esatte[i]});
   o.racc=r2(o.quote.reduce((a,b)=>a+b,0));o.diff=t.persone.length?r2(o.racc-o.div):0;return o}
 const STATI={r:'Da iniziare',g:'Km calcolati',v:'Alloggio deciso'};
@@ -74,7 +77,7 @@ const statoDi=t=>t&&STATI[t.stato]?t.stato:'r';
 function manca(t){const m=[],c=calc(t);
   if(!t.prezzo||!t.consumo)m.push(['Prezzo carburante e consumo','viaggio']);if(!t.tratte.some(x=>x.km>0))m.push(['Km del viaggio','viaggio']);else if(t.tratte.some(x=>(x.da||x.a)&&x.km==null))m.push(['Km di un tragitto','viaggio']);
   if(!t.alloggi.some(a=>a.nome)){if(!t.noall)m.push(['Alloggio','alloggio'])}else if(t.alloggi.some(a=>a.nome&&a.costo==null))m.push(['Costo dell\'alloggio','alloggio']);
-  if(!t.persone.length)m.push(['Partecipanti','quote']);else if(c.assegnate!==c.n)m.push([c.assegnate<c.n?`Assegnare ${persN(c.n-c.assegnate)}`:'Persone assegnate in più','quote']);else if(c.tot&&c.diff<0)m.push([`Quote: mancano ${eur(-c.diff)}`,'quote']);return m}
+  if(t.divTratte==null)m.push(['Come dividere','quote']);else if(!t.persone.length)m.push(['Partecipanti','quote']);else if(c.assegnate!==c.n)m.push([c.assegnate<c.n?`Assegnare ${persN(c.n-c.assegnate)}`:'Persone assegnate in più','quote']);else if(c.tot&&c.diff<0)m.push([`Quote: mancano ${eur(-c.diff)}`,'quote']);return m}
 // viaggio aperto ma mai compilato
 const vuoto=t=>statoDi(t)==='r'&&!t.note&&!t.noall&&!t.altre.length&&!t.persone.length&&!t.quanti&&!t.prezzo&&!t.consumo&&!t.tratte.some(x=>x.km||x.ped||x.ore||x.min||x.tipo||x.da||x.a&&x.a!=='Fiera')&&!t.partenza&&!t.indFiera&&!t.mapFiera&&!t.tavoli&&!t.alloggi.some(a=>a.nome||a.costo||a.tasse||a.pren||a.note||a.ind||a.tel||a.paga||a.map||a.dalA||a.alA||a.pagato||a.dataPag||a.canc);
 const TAB={v:'App viaggi',t:'App tratte',a:'App alloggi',l:'App link',b:'App blocchi'};
@@ -158,9 +161,9 @@ function impagina(t){const c=calc(t),ar=tempi(t),V=[],S=[],unite=[],alte=[];
     if(a.note){metti(h,10,'Note','l');metti(h++,11,a.note,'x',3)}});
   // divisione tra i gruppi, tavoli esclusi
   r=Math.max(r,q);if(t.persone.length){r++;const I=r;['Persone','Gruppo','Viaggio','Alloggio','Altre spese','Correzione','','Quota','Paga'].forEach((x,i)=>metti(r,i,x,!i?'c':i===1||!x?'h':'H'));
-    t.persone.forEach((p,i)=>{r++;const n=numP(p),al=c.n?r2(c.allog/c.n*n):0,at=c.n?r2(c.altre/c.n*n):0;metti(r,0,n,'i');metti(r,1,p.nome||'Senza nome','x');metti(r,2,r2(c.esatte[i]-c.corr[i]-al-at),'n');metti(r,3,al,'n');metti(r,4,at,'n');metti(r,5,c.corr[i],'n');metti(r,7,`=SUM(C{${r}}:F{${r}})`,'f');metti(r,8,c.quote[i],'n')});
+    t.persone.forEach((p,i)=>{r++;const n=numP(p),di=(l,tot)=>!c.n?0:r2(c.tratte?vociSpesa(t).filter(v=>v.l===l).reduce((a,v)=>a+parteDi(t,c,v,p),0):tot/c.n*n),al=di('alloggi',c.allog),at=di('altre',c.altre);metti(r,0,n,'i');metti(r,1,p.nome||'Senza nome','x');metti(r,2,r2(c.esatte[i]-c.corr[i]-al-at),'n');metti(r,3,al,'n');metti(r,4,at,'n');metti(r,5,c.corr[i],'n');metti(r,7,`=SUM(C{${r}}:F{${r}})`,'f');metti(r,8,c.quote[i],'n')});
     r++;metti(r,0,c.assegnate,'I');metti(r,1,'Somma','L');for(const[k,l]of[[2,'C'],[3,'D'],[4,'E'],[5,'F'],[7,'H'],[8,'I']])metti(r,k,`=SUM(${l}{${I+1}}:${l}{${r-1}})`,'F');metti(r,6,'','L');r++;
     if(c.tav)metti(r++,0,'Tavoli esclusi dalla divisione.','l',6);
-    if(c.diverse){metti(r++,0,'Viaggio diviso per tratte. Non pagate da tutti:','l',6);for(const x of t.tratte){const P=paganti(t,x);if(P.length<t.persone.length)metti(r++,0,`${x.da||'Partenza'} - ${x.a||'Arrivo'}: solo ${P.map(p=>p.nome||'Senza nome').join(', ')}`,'x',6)}}}
+    if(c.diverse){metti(r++,0,'Diviso per tratte. Spese non pagate da tutti:','l',6);for(const v of vociSpesa(t)){const P=paganti(t,v.x);if(P.length<t.persone.length)metti(r++,0,`${v.nome}: solo ${P.map(p=>p.nome||'Senza nome').join(', ')}`,'x',6)}}}
   r=Math.max(r,h);if(t.note){metti(r,0,'Note','l');metti(r,1,t.note,'x',13)}
   return{stato:statoDi(t),v:V,s:S.map(x=>x.join('')),u:unite,a:V.map((_,i)=>alte[i]||1)}}

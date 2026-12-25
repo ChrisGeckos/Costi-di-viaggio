@@ -78,6 +78,12 @@ function luogoAll(a,citta){const i=(a?.ind||'').trim(),c=(citta||'').trim();if(!
 // durate dei tragitti in minuti; null se non inserite
 const minuti=x=>x.ore==null&&x.min==null?null:Math.round((x.ore||0)*60+(x.min||0));
 const durata=m=>m==null?'':[m>=60?Math.floor(m/60)+' h':'',m%60||m<60?m%60+' min':''].filter(Boolean).join(' ');
+// "3:45", "3,45", "3.45", "1;15", "345", "2h", "45 min" -> minuti; una cifra sola sono ore, due cifre sono minuti
+function leggiDurata(s){s=String(s??'').trim().toLowerCase();if(!s)return null;
+  let h=0,m=0,x;if(x=s.match(/^(\d{1,2})\s*(?:[:;.,]|h|or[ea])\s*(?:(\d{1,2})\s*(?:m|min|minut[oi])?\.?)?$/)){h=+x[1];m=+(x[2]||0)}
+  else if(x=s.match(/^(\d{1,3})\s*(?:m|min|minut[oi])\.?$/))return+x[1];
+  else if(/^\d{1,4}$/.test(s)){if(s.length===1)h=+s;else if(s.length===2)m=+s;else{h=+s.slice(0,-2);m=+s.slice(-2)}}
+  else return NaN;return m>59?NaN:h*60+m}
 const oreMin=m=>m==null?'':`${Math.floor(m/60)}:${pad(m%60)}`;
 // andata: fino al primo arrivo in fiera o all'alloggio; ritorno: dall'ultima partenza da lì in poi
 function andataRitorno(t){const L=t.tratte,mete=new Set(['fiera','alloggio','appartamento','hotel','albergo','b b',norm(t.citta),...t.alloggi.map(a=>norm(a.nome))].filter(Boolean)),q=s=>mete.has(norm(s)),

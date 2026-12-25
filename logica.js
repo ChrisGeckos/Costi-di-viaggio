@@ -48,6 +48,14 @@ function calcTratta(t,x){const km=(x.km||0)*(x.volte||1);return{km,carb:r2(litri
 const numP=p=>p.num>0?p.num:1;
 const persN=n=>n===1?'1 persona':n+' persone';
 // i tavoli contano nel totale della fiera ma non si dividono tra i partecipanti
+// divisione per tratte: x.no elenca i gruppi che non pagano la tratta; se restano fuori tutti, la pagano tutti
+const paganti=(t,x)=>{const P=t.persone.filter(p=>!(x.no||[]).includes(p.id));return P.length?P:t.persone};
+const perTratte=t=>!!t.divTratte&&t.persone.length>1;
+// quota esatta di ogni gruppo in centesimi: le persone non ancora assegnate a un gruppo pagano come le altre
+function quoteTratte(t,o){const U=Math.max(0,o.n-o.assegnate),N=o.assegnate+U,G=t.persone.map(numP),q=[...G,U].map(g=>Math.round((o.allog+o.altre)*100)*g/N);
+  for(const x of t.tratte){const c=calcTratta(t,x),P=new Set(paganti(t,x)),g=t.persone.map((p,i)=>P.has(p)?G[i]:0),W=g.reduce((a,b)=>a+b,0)+U;[...g,U].forEach((k,i)=>q[i]+=Math.round((c.carb+c.ped)*100)*k/W)}
+  const v=q.map(x=>Math.floor(x+1e-6));let resto=Math.round(q.reduce((a,b)=>a+b,0))-v.reduce((a,b)=>a+b,0);for(const i of q.map((x,i)=>i).sort((a,b)=>(q[b]-v[b])-(q[a]-v[a])||a-b)){if(resto--<=0)break;v[i]++}
+  return v.slice(0,G.length).map(x=>x/100)}
 function calc(t){const o={km:0,carb:0,ped:0,allog:0,altre:0};
   for(const x of t.tratte){const c=calcTratta(t,x);o.km+=c.km;o.carb+=c.carb;o.ped+=c.ped}
   for(const a of t.alloggi)o.allog+=(a.costo||0)+(a.tasse||0);for(const a of t.altre)o.altre+=a.imp||0;
@@ -58,7 +66,8 @@ function calc(t){const o={km:0,carb:0,ped:0,allog:0,altre:0};
   // correzione: il costo di alcuni km passa da un gruppo a un altro
   const idx=k=>t.persone.findIndex(p=>p.id===k),cd=idx(t.corrDa),ca=idx(t.corrA);o.corr=t.persone.map(()=>0);if(t.corrKm>0&&cd>=0&&ca>=0&&cd!==ca){const v=r2(litri(t,t.corrKm)*(t.prezzo||0));o.corr[cd]=-v;o.corr[ca]=v}
   let k=0;o.esatte=t.persone.map((p,j)=>{let q=0;for(let i=numP(p);i--;k++)q+=Math.floor(ce/n)+(k<ce%n?1:0);return r2(q/100+o.corr[j])});
-  o.quote=t.persone.map((p,i)=>{const m=p.modo||'esatta';if(m==='man')return p.man||0;if(m[0]==='f')return r2(+m.slice(2)*numP(p));if(m.startsWith('su')){const s=+m.slice(2);return Math.max(0,Math.ceil(r2(o.testa+o.corr[i]/numP(p))/s-1e-9))*s*numP(p)}return o.esatte[i]});
+  const tr=o.tratte=perTratte(t);o.diverse=tr&&t.tratte.some(x=>paganti(t,x).length<t.persone.length);if(tr)o.esatte=quoteTratte(t,o).map((q,j)=>r2(q+o.corr[j]));
+  o.quote=t.persone.map((p,i)=>{const m=p.modo||'esatta';if(m==='man')return p.man||0;if(m[0]==='f')return r2(+m.slice(2)*numP(p));if(m.startsWith('su')){const s=+m.slice(2);return Math.max(0,Math.ceil(r2(tr?o.esatte[i]/numP(p):o.testa+o.corr[i]/numP(p))/s-1e-9))*s*numP(p)}return o.esatte[i]});
   o.racc=r2(o.quote.reduce((a,b)=>a+b,0));o.diff=t.persone.length?r2(o.racc-o.div):0;return o}
 const STATI={r:'Da iniziare',g:'Km calcolati',v:'Alloggio deciso'};
 const statoDi=t=>t&&STATI[t.stato]?t.stato:'r';
@@ -67,7 +76,7 @@ function manca(t){const m=[],c=calc(t);
   if(!t.alloggi.some(a=>a.nome)){if(!t.noall)m.push(['Alloggio','alloggio'])}else if(t.alloggi.some(a=>a.nome&&a.costo==null))m.push(['Costo dell\'alloggio','alloggio']);
   if(!t.persone.length)m.push(['Partecipanti','quote']);else if(c.assegnate!==c.n)m.push([c.assegnate<c.n?`Assegnare ${persN(c.n-c.assegnate)}`:'Persone assegnate in più','quote']);else if(c.tot&&c.diff<0)m.push([`Quote: mancano ${eur(-c.diff)}`,'quote']);return m}
 // viaggio aperto ma mai compilato
-const vuoto=t=>statoDi(t)==='r'&&!t.note&&!t.noall&&!t.altre.length&&!t.persone.length&&!t.quanti&&!t.prezzo&&!t.consumo&&!t.tratte.some(x=>x.km||x.ped||x.ore||x.min||x.da||x.a&&x.a!=='Fiera')&&!t.partenza&&!t.indFiera&&!t.mapFiera&&!t.tavoli&&!t.alloggi.some(a=>a.nome||a.costo||a.tasse||a.pren||a.note||a.ind||a.tel||a.paga||a.map||a.dalA||a.alA||a.pagato||a.dataPag||a.canc);
+const vuoto=t=>statoDi(t)==='r'&&!t.note&&!t.noall&&!t.altre.length&&!t.persone.length&&!t.quanti&&!t.prezzo&&!t.consumo&&!t.tratte.some(x=>x.km||x.ped||x.ore||x.min||x.tipo||x.da||x.a&&x.a!=='Fiera')&&!t.partenza&&!t.indFiera&&!t.mapFiera&&!t.tavoli&&!t.alloggi.some(a=>a.nome||a.costo||a.tasse||a.pren||a.note||a.ind||a.tel||a.paga||a.map||a.dalA||a.alA||a.pagato||a.dataPag||a.canc);
 const TAB={v:'App viaggi',t:'App tratte',a:'App alloggi',l:'App link',b:'App blocchi'};
 const cella=v=>typeof v==='string'&&/^[=+@-]/.test(v)?' '+v:v??'';
 // indirizzo digitato a mano -> URL http(s) oppure ''
@@ -86,10 +95,15 @@ function leggiDurata(s){s=String(s??'').trim().toLowerCase();if(!s)return null;
   else return NaN;return m>59?NaN:h*60+m}
 const oreMin=m=>m==null?'':`${Math.floor(m/60)}:${pad(m%60)}`;
 // andata: fino al primo arrivo in fiera o all'alloggio; ritorno: dall'ultima partenza da lì in poi
+// tempi divisi: conta il tipo scelto su ogni tragitto; se non ne è stato scelto nessuno, andata e ritorno si ricavano dai luoghi
+const TIPI={a:'Andata',r:'Ritorno',s:'Spostamento'};
+const NOMI_TEMPI={a:'Durata andata',r:'Durata ritorno',s:'Durata spostamenti',n:'Durata da assegnare',tot:'Durata totale'};
+function perTipo(L){const o={a:null,r:null,s:null,n:null};for(const x of L){const m=minuti(x);if(m!=null){const k=TIPI[x.tipo]?x.tipo:'n';o[k]=(o[k]||0)+m*(x.volte||1)}}return o}
+function tempi(t){let o=perTipo(t.tratte);if(!t.tratte.some(x=>TIPI[x.tipo]))o={...o,...andataRitorno(t),n:null};const v=['a','r','s','n'].map(k=>o[k]).filter(m=>m!=null);return{...o,tot:v.length>1?v.reduce((a,b)=>a+b,0):null}}
 function andataRitorno(t){const L=t.tratte,mete=new Set(['fiera','alloggio','appartamento','hotel','albergo','b b',norm(t.citta),...t.alloggi.map(a=>norm(a.nome))].filter(Boolean)),q=s=>mete.has(norm(s)),
-  som=X=>{const v=X.map(minuti).filter(m=>m!=null);return v.length?v.reduce((a,b)=>a+b,0):null};if(!L.length)return{a:null,r:null};
+  som=X=>{const v=X.map(minuti).filter(m=>m!=null);return v.length?v.reduce((a,b)=>a+b,0):null};if(!L.length)return{a:null,r:null,s:null};
   let i=L.findIndex(x=>q(x.a)),j=L.findLastIndex(x=>q(x.da));if(i<0)i=0;if(j<0&&L.length>1&&norm(L.at(-1).a)===norm(L[0].da))j=L.length-1;
-  return{a:som(L.slice(0,i+1)),r:j>i?som(L.slice(j)):null}}
+  return{a:som(L.slice(0,i+1)),r:j>i?som(L.slice(j)):null,s:som(j>i?L.slice(i+1,j):L.slice(i+1))}}
 const GIORNI=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 const dataBreve=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return'';const[y,m,g]=s.split('-');return`${+g} ${MESI[m-1]} ${y}`};
 const dataLunga=s=>dataBreve(s)&&`${GIORNI[new Date(s+'T00:00Z').getUTCDay()]} ${dataBreve(s)}`;
@@ -101,12 +115,12 @@ const testoCanc=a=>a.canc==='si'?'Gratuita'+(a.cancEntro?` fino al ${dataBreve(a
 const periodo2=a=>[dataBreve(a.dalA),dataBreve(a.alA)].filter(Boolean).join(' – ');
 const totAll=a=>r2((a.costo||0)+(a.tasse||0));
 const daPagare=a=>a.pagato==null?null:Math.max(0,r2(totAll(a)-a.pagato));
-function tabelle(viaggi,storico,link=[]){viaggi=[...viaggi];const v=[['ID viaggio','Fiera','Destinazione','Dal','Al','Partenza','Indirizzo fiera','Mappa fiera','Stato','Durata andata','Durata ritorno','Km','Carburante €','Pedaggi €','Alloggi €','Altre spese €','Tavoli €','Totale €','Persone','Partecipanti','Quote €','Raccolto €','Aggiornato','Dati app (non modificare)']],
-    t=[['ID tratta','Fiera','N.','Da','A','Km','Volte','Km totali','Carburante €','Pedaggio €','Totale €','Durata']],a=[['ID alloggio','Fiera','Destinazione','Dal','Alloggio','Indirizzo','Telefono','Mappa','Periodo','Prenotato con','Notti','Costo €','Alloggio pagato con','Tasse €','Totale €','Pagato €','Data pagamento','Cancellazione','A notte €','Colazione','Parcheggio','Cucina','Voto','Note','Dati app (non modificare)']];
+function tabelle(viaggi,storico,link=[]){viaggi=[...viaggi];const v=[['ID viaggio','Fiera','Destinazione','Dal','Al','Partenza','Indirizzo fiera','Mappa fiera','Stato','Durata andata','Durata ritorno','Durata spostamenti','Km','Carburante €','Pedaggi €','Alloggi €','Altre spese €','Tavoli €','Totale €','Persone','Partecipanti','Quote €','Raccolto €','Aggiornato','Dati app (non modificare)']],
+    t=[['ID tratta','Fiera','N.','Da','A','Km','Volte','Km totali','Carburante €','Pedaggio €','Totale €','Durata','Tipo']],a=[['ID alloggio','Fiera','Destinazione','Dal','Alloggio','Indirizzo','Telefono','Mappa','Periodo','Prenotato con','Notti','Costo €','Alloggio pagato con','Tasse €','Totale €','Pagato €','Data pagamento','Cancellazione','A notte €','Colazione','Parcheggio','Cucina','Voto','Note','Dati app (non modificare)']];
   const sn=b=>b?'Sì':'No',al=(x,f,dati)=>a.push([x.id,f.nome,f.citta,f.dal,x.nome,x.ind,x.tel,x.map,periodo2(x),x.pren,x.notti,x.costo,x.paga,x.tasse,totAll(x),x.pagato,x.dataPag,testoCanc(x),aNotte(x)??'',sn(x.col),sn(x.park),sn(x.cuc),x.voto||'',x.note,dati]);
-  for(const g of[...viaggi].filter(g=>!g.esempio).sort((x,y)=>(x.dal||'').localeCompare(y.dal||'')||x.id.localeCompare(y.id))){const c=calc(g),ar=andataRitorno(g);
-    v.push([g.id,g.nome,g.citta,g.dal,g.al,g.partenza,g.indFiera,g.mapFiera,STATI[statoDi(g)],durata(ar.a),durata(ar.r),c.km,c.carb,c.ped,c.allog,c.altre,c.tav,c.tot,c.n||'',g.persone.map(p=>(p.nome||'?')+(numP(p)>1?` (${numP(p)})`:'')).join(', '),g.persone.map((p,i)=>`${p.nome||'?'}: ${eur(c.quote[i])}`).join(' | '),c.racc,new Date(g.agg||0).toISOString().slice(0,16).replace('T',' '),JSON.stringify(g)]);
-    for(const x of g.tratte){const k=calcTratta(g,x);t.push([x.id,g.nome,g.tratte.indexOf(x)+1,x.da,x.a,x.km,x.volte||1,r2(k.km),k.carb,k.ped,r2(k.carb+k.ped),durata(minuti(x))])}
+  for(const g of[...viaggi].filter(g=>!g.esempio).sort((x,y)=>(x.dal||'').localeCompare(y.dal||'')||x.id.localeCompare(y.id))){const c=calc(g),ar=tempi(g);
+    v.push([g.id,g.nome,g.citta,g.dal,g.al,g.partenza,g.indFiera,g.mapFiera,STATI[statoDi(g)],durata(ar.a),durata(ar.r),durata(ar.s),c.km,c.carb,c.ped,c.allog,c.altre,c.tav,c.tot,c.n||'',g.persone.map(p=>(p.nome||'?')+(numP(p)>1?` (${numP(p)})`:'')).join(', '),g.persone.map((p,i)=>`${p.nome||'?'}: ${eur(c.quote[i])}`).join(' | '),c.racc,new Date(g.agg||0).toISOString().slice(0,16).replace('T',' '),JSON.stringify(g)]);
+    for(const x of g.tratte){const k=calcTratta(g,x);t.push([x.id,g.nome,g.tratte.indexOf(x)+1,x.da,x.a,x.km,x.volte||1,r2(k.km),k.carb,k.ped,r2(k.carb+k.ped),durata(minuti(x)),TIPI[x.tipo]||''])}
     for(const x of g.alloggi)al(x,g,'')}
   for(const s of storico)al(s,{nome:s.fiera,citta:s.citta,dal:s.dal},JSON.stringify(s));
   const b=[['ID viaggio','Anno','Dal','Blocco 1','Blocco 2'],...viaggi.filter(g=>!g.esempio&&!vuoto(g)).map(g=>{const j=JSON.stringify(impagina(g));return[g.id,(g.dal||'').slice(0,4)||'Senza data',g.dal||'','|'+j.slice(0,45000),'|'+j.slice(45000,90000)]})];
@@ -119,7 +133,7 @@ const idFoglio=s=>(String(s).match(/\/d\/([\w-]{20,})/)||String(s).trim().match(
 /* Una fiera nel backup: 14 colonne con tragitti, costi e alloggio affiancati, poi divisione e note.
    Ogni riga ha valori e una lettera di stile per cella (la legenda è in google/Codice.gs); nelle formule {n} è la riga n del blocco. */
 const LARGH=[8,20,20,9,13,12,2,18,13,2,15,34,17,27];
-function impagina(t){const c=calc(t),ar=andataRitorno(t),V=[],S=[],unite=[],alte=[];
+function impagina(t){const c=calc(t),ar=tempi(t),V=[],S=[],unite=[],alte=[];
   const riga=r=>{while(V.length<=r){V.push(Array(14).fill(''));S.push(Array(14).fill('_'))}},
     metti=(r,k,v,s,n=1)=>{riga(r);V[r][k]=s==='f'||s==='F'||s==='K'?v:cella(typeof v==='string'?v.trim():v);S[r][k]=s;for(let i=1;i<n;i++)S[r][k+i]=s;if(n>1)unite.push([r,k,n]);
       if(typeof v==='string'&&s!=='u'&&v[0]!=='='){const w=LARGH.slice(k,k+n).reduce((a,b)=>a+b,0);alte[r]=Math.max(alte[r]||1,v.split('\n').reduce((a,x)=>a+Math.max(1,Math.ceil(x.length/w)),0))}};
@@ -131,7 +145,7 @@ function impagina(t){const c=calc(t),ar=andataRitorno(t),V=[],S=[],unite=[],alte
   ['Durata','Da','A','Km','Carburante','Pedaggio'].forEach((x,i)=>metti(4,i,x,i>2?'H':i?'h':'c'));let r=5;
   for(const x of t.tratte){const k=calcTratta(t,x);metti(r,0,oreMin(minuti(x)),'d');metti(r,1,x.da||'','x');metti(r,2,(x.a||'')+(x.volte>1?` (${x.volte} volte)`:''),'x');metti(r,3,r2(k.km),'k');metti(r,4,k.carb,'n');metti(r,5,k.ped,'n');r++}
   const T=r,som=k=>t.tratte.length?`=SUM(${k}{5}:${k}{${T-1}})`:0;metti(T,0,'Totale','L',3);metti(T,3,som('D'),'K');metti(T,4,som('E'),'F');metti(T,5,som('F'),'F');r++;
-  if(ar.a!=null){metti(r,0,oreMin(ar.a),'d');metti(r++,1,'Durata andata','l',2)}if(ar.r!=null){metti(r,0,oreMin(ar.r),'d');metti(r++,1,'Durata ritorno','l',2)}
+  for(const k in NOMI_TEMPI)if(ar[k]!=null){metti(r,0,oreMin(ar[k]),'d');metti(r++,1,NOMI_TEMPI[k],'l',2)}
   // costi
   metti(1,7,'Costi','h');metti(1,8,'Importo','H');let q=2;metti(q,7,'Viaggio','x');metti(q++,8,`=E{${T}}+F{${T}}`,'f');
   metti(q,7,'Alloggio e tasse','x');metti(q++,8,c.allog,'n');for(const a of t.altre)if(a.voce||a.imp){metti(q,7,a.voce||'Altra spesa','x');metti(q++,8,a.imp||0,'n')}
@@ -146,6 +160,7 @@ function impagina(t){const c=calc(t),ar=andataRitorno(t),V=[],S=[],unite=[],alte
   r=Math.max(r,q);if(t.persone.length){r++;const I=r;['Persone','Gruppo','Viaggio','Alloggio','Altre spese','Correzione','','Quota','Paga'].forEach((x,i)=>metti(r,i,x,!i?'c':i===1||!x?'h':'H'));
     t.persone.forEach((p,i)=>{r++;const n=numP(p),al=c.n?r2(c.allog/c.n*n):0,at=c.n?r2(c.altre/c.n*n):0;metti(r,0,n,'i');metti(r,1,p.nome||'Senza nome','x');metti(r,2,r2(c.esatte[i]-c.corr[i]-al-at),'n');metti(r,3,al,'n');metti(r,4,at,'n');metti(r,5,c.corr[i],'n');metti(r,7,`=SUM(C{${r}}:F{${r}})`,'f');metti(r,8,c.quote[i],'n')});
     r++;metti(r,0,c.assegnate,'I');metti(r,1,'Somma','L');for(const[k,l]of[[2,'C'],[3,'D'],[4,'E'],[5,'F'],[7,'H'],[8,'I']])metti(r,k,`=SUM(${l}{${I+1}}:${l}{${r-1}})`,'F');metti(r,6,'','L');r++;
-    if(c.tav)metti(r++,0,'Tavoli esclusi dalla divisione.','l',6)}
+    if(c.tav)metti(r++,0,'Tavoli esclusi dalla divisione.','l',6);
+    if(c.diverse){metti(r++,0,'Viaggio diviso per tratte. Non pagate da tutti:','l',6);for(const x of t.tratte){const P=paganti(t,x);if(P.length<t.persone.length)metti(r++,0,`${x.da||'Partenza'} - ${x.a||'Arrivo'}: solo ${P.map(p=>p.nome||'Senza nome').join(', ')}`,'x',6)}}}
   r=Math.max(r,h);if(t.note){metti(r,0,'Note','l');metti(r,1,t.note,'x',13)}
   return{stato:statoDi(t),v:V,s:S.map(x=>x.join('')),u:unite,a:V.map((_,i)=>alte[i]||1)}}

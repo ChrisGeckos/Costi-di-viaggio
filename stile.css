@@ -46,7 +46,6 @@ body[data-s=r]{--campo:var(--ros);--macchia:light-dark(#b81f14,#a92117);--su:#ff
 .tabs button{border:0;background:none;border-radius:0;padding:12px 2px;color:var(--mut);border-bottom:4px solid transparent}.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--yel)}
 .legs{list-style:none;margin:0 0 12px;padding:0 0 0 26px;position:relative}
 .dup{display:flex;gap:4px;padding:0 8px 10px}.dup button{flex:1 1 auto;font-size:14px;padding:8px 6px;white-space:nowrap}.dup .fr{flex:0 1 40px;min-width:32px;padding:8px 0;font-size:20px;line-height:1}.dup button:disabled{opacity:.35;cursor:default}@media(max-width:349px){.dup button{font-size:13px;padding:8px 3px}}@media(min-width:760px){.dup{gap:8px}.dup button{flex:0 0 auto;padding:8px 14px}.dup .fr{flex:0 0 48px}.dup .el{margin-left:auto}}
-.legs:before{content:"";position:absolute;left:7px;top:22px;bottom:22px;border-left:4px dotted var(--spot)}
 .leg{position:relative;scroll-margin:70px 0 80px;border-radius:16px;background:var(--soft);margin-bottom:8px}
 .leg:before{content:"";position:absolute;left:-26px;top:22px;width:18px;height:18px;border-radius:50%;background:var(--yel);border:4px solid light-dark(#1f1a12,#f6f0e4)}
 .sum{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;text-align:left;background:none;border:0;border-radius:16px;padding:12px 14px;min-height:62px;font-weight:400}
@@ -62,6 +61,13 @@ body[data-s=r]{--campo:var(--ros);--macchia:light-dark(#b81f14,#a92117);--su:#ff
 dialog .fondo{position:sticky;bottom:-22px;background:var(--bg);margin:8px -22px -22px;padding:12px 22px 22px}.scelte button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:var(--dk)}.scelte button[aria-pressed=true] .mut{color:inherit}.ds>*{display:block}.scelte{margin-top:10px}.scelte li+li{margin-top:8px}.scelte button{width:100%;text-align:left;display:grid;justify-content:start;justify-items:start;padding:12px 16px;gap:2px;background:var(--soft);overflow-wrap:anywhere}.az{display:flex;gap:8px}.voci li:has(.az){flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:12px}.voci li:has(.az)>span:first-child{flex:1 1 220px}
 #contr{border-radius:14px;padding:12px 16px;margin:14px 0 0;max-width:none;font-weight:500}#contr.no{border:2px solid var(--bad);color:var(--bad)}#contr.si{border:1px solid var(--line);color:var(--mut)}
 .apm{display:grid;gap:10px;margin:14px 0 18px}.apm .btn{justify-content:center;text-align:center;overflow-wrap:anywhere}
+/* andata verde, ritorno rosso, spostamento giallo */
+.leg{border:2px solid transparent;border-left-width:8px}.leg:before{left:-34px;top:20px;background:var(--bg)}.leg:after{content:"";position:absolute;left:-27px;top:48px;bottom:-28px;border-left:4px dotted var(--mut)}.leg:last-child:after{bottom:0}.leg .sum{padding-left:10px}
+.leg[data-t=a]{border-color:var(--ver);background:light-dark(#e9f6ee,#112a1b)}.leg[data-t=r]{border-color:var(--ros);background:light-dark(#fdeeec,#331612)}.leg[data-t=s]{border-color:light-dark(#e0a800,#efb71f);background:light-dark(#fff7dc,#33290c)}
+.leg[data-t=a]:after{border-color:var(--ver)}.leg[data-t=r]:after{border-color:var(--ros)}.leg[data-t=s]:after{border-color:light-dark(#e0a800,#efb71f)}
+.leg[data-t=a]:before,.pal[data-t=a]{background:var(--ver)}.leg[data-t=r]:before,.pal[data-t=r]{background:var(--ros)}.leg[data-t=s]:before,.pal[data-t=s]{background:var(--yel)}
+.tipo button[data-v=a][aria-pressed=true]{background:var(--ver);border-color:var(--ver);color:#fff}.tipo button[data-v=r][aria-pressed=true]{background:var(--ros);border-color:var(--ros);color:#fff}
+.pal{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 #perc .lk{background:var(--bg)}#perc .lk .no{flex:1;display:grid;padding:13px 14px;color:var(--mut)}#perc .no span{color:var(--bad);text-decoration:none}.mp label{margin-top:12px}.mp input[data-k]{text-align:left}
 .box{background:var(--soft);border-radius:18px;padding:16px;margin-bottom:14px}
 .voto{display:inline-flex}.voto button{border:0;background:none;padding:0;width:44px;font-size:30px;color:light-dark(#cfc7b9,#574d3c)}.voto button.on{color:light-dark(#e09a00,#ffc928)}

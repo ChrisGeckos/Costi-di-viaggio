@@ -3,7 +3,7 @@
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=$('#m'),clone=o=>JSON.parse(JSON.stringify(o)),oggi=()=>{const d=new Date;return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const A0=window.archivio;
-const VERSIONE='26/12/26 13:11'; // da cambiare a ogni aggiornamento
+const VERSIONE='26/12/26 13:54'; // da cambiare a ogni aggiornamento
 const rigaVer=`<p class="mut small" id="ver" style="margin:32px 0 0;text-align:center">V. ${VERSIONE}</p>`;
 const GECO=`<svg class="geco" viewBox="0 0 285 140" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="10" d="M196,72L204,96L226,98M186,48L176,26L192,10M134,84L128,108L146,122M128,58L112,42L96,30"/><path stroke-width="4.5" d="M226,98L234,88M226,98L239,95M226,98L238,104M226,98L232,110M192,10L189,-3M192,10L197,-2M192,10L204,5M192,10L205,13M146,122L158,118M146,122L158,126M146,122L153,133M146,122L145,135M96,30L84,35M96,30L84,26M96,30L89,19M96,30L97,17"/></g><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13,97 16,100 21,104 26,110 32,115 39,118 47,119 55,119 63,119 71,117 79,114 86,109 92,103 98,97 103,92 108,89 114,87 121,86 127,86 134,87 140,87 145,87 151,87 157,87 164,87 171,86 179,84 185,82 192,80 199,77 206,74 212,70 217,66 222,62 226,59 230,56 235,55 241,54 246,53 251,53 255,52 266,45 273,37 269,25 258,23 245,24 243,25 238,28 233,31 228,33 222,36 216,38 210,39 205,40 199,41 194,42 189,43 183,44 177,44 170,45 165,46 159,47 154,48 147,49 140,51 132,53 125,57 119,61 113,66 106,71 100,75 93,80 86,84 80,88 74,91 69,94 63,97 58,100 52,103 46,105 41,106 36,106 30,103 24,100 18,97 15,95Z"/><g class="mc"><circle cx="50" cy="110" r="3"/><circle cx="66" cy="107" r="4"/><circle cx="82" cy="100" r="3"/><circle cx="128" cy="66" r="4"/><circle cx="138" cy="80" r="3.5"/><circle cx="148" cy="62" r="4"/><circle cx="158" cy="74" r="4.5"/><circle cx="172" cy="58" r="3.5"/><circle cx="180" cy="70" r="4"/><circle cx="196" cy="58" r="3.5"/><circle cx="206" cy="52" r="2.5"/><circle cx="256" cy="26" r="3.2"/><circle cx="262" cy="45" r="3.2"/></g></svg>`;
 let backup={},erroreGrave=false;const bozzeV=new Map;let filtroS='',sez='viaggio',aperte=new Set,db=null,pronto=false,errDb='',cfg={},viaggi=new Map,storico=new Map,links=new Map,linkMod='',cerca='',filtro='',ordine='recente',bozza=null,anteprima=null;
@@ -101,7 +101,7 @@ let ultimaVista='';
 function disegna(){const v=vista(),t=trovaV(v);tinta(t);$$('nav a').forEach(a=>{const on=a.hash==='#'+(v.startsWith('v-')?'fiere':v);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(!A0.collegata||A0.proposta){$('header nav').hidden=true;$('#piede').hidden=true;M.innerHTML=vCollega()+rigaVer;return stato()}
   if(!pronto){M.innerHTML=`<div class="pag"><p>${e(errDb||'Apro i tuoi viaggi…')}</p>${erroreGrave?'<div class="row"><button class="pri" data-do="ricarica">Riprova</button><button data-do="scollega">Ricollega Google</button></div>':''}</div>`;$('#piede').hidden=true;return stato()}
-  $('#piede').hidden=!t;if(v!==ultimaVista){restoAperto=false;linkMod=voceMod='';sez='viaggio';aperte=new Set}M.innerHTML=t?vViaggio(t):v==='fiere'?vFiere():`<div class="pag">${v==='storico'?vStorico():v==='link'?vLink():vFoglio()}</div>`;if(v==='fiere'||v==='foglio')M.insertAdjacentHTML('beforeend',rigaVer);if(t)ricalcola(t);liste();stato();if(v!==ultimaVista){scrollTo(0,0);ultimaVista=v}}
+  $('#piede').hidden=!t;if(v!==ultimaVista){pannello='';linkMod=voceMod='';sez='viaggio';aperte=new Set}M.innerHTML=t?vViaggio(t):v==='fiere'?vFiere():`<div class="pag">${v==='storico'?vStorico():v==='link'?vLink():vFoglio()}</div>`;if(v==='fiere'||v==='foglio')M.insertAdjacentHTML('beforeend',rigaVer);if(t)ricalcola(t);liste();stato();if(v!==ultimaVista){scrollTo(0,0);ultimaVista=v}}
 // fiera a cui nel foglio hanno cambiato data: stesso nome e città, entro 45 giorni, senza altro viaggio
 // una fiera già conclusa non passa alla data di un altro anno: quella è l'edizione nuova
 const spostata=(m,t)=>t.dal&&[...m.values()].find(f=>!f.t&&!((t.al||t.dal)<oggi()&&(f.dal||'').slice(0,4)!==t.dal.slice(0,4))&&!viaggi.has('v-'+hash(f.key))&&f.dal&&norm(f.nome)===norm(t.nome)&&norm(f.citta)===norm(t.citta)&&Math.abs(Date.parse(f.dal)-Date.parse(t.dal))<=45*864e5);
@@ -255,14 +255,16 @@ function ricalcola(t){{const a=$('#avanza'),h=vAvanza(t);if(a&&a._h!==h){a._h=h;
   const as=c.n-c.assegnate;set('diff',!t.persone.length?'Aggiungi i gruppi per dividere le spese.':as>0?`Siete in ${c.n}: ${as===1?'manca 1 persona':`mancano ${as} persone`} da assegnare a un gruppo.`:as<0?`Hai assegnato ${persN(c.assegnate)}, ma siete in ${c.n}.`:`Raccolti ${eur(c.racc)} su ${eur(c.div)}${c.tav?', tavoli esclusi':''}. ${c.diff>0?`Avanzano ${eur(c.diff)}.`:c.diff<0?`Mancano ${eur(-c.diff)}.`:'I conti tornano.'}`);
   const B=[['Carburante',c.carb],['Pedaggi',c.ped],['Alloggio e tasse',c.allog],['Altre spese',c.altre],['Tavoli',c.tav]],mx=Math.max(1,...B.map(b=>b[1]));const ba=$('#barre');if(ba)ba.innerHTML=B.map(([l,v])=>`<div class="bar"><span>${l}</span><b>${eur(v)}</b><i style="width:${v/mx*100}%"></i></div>`).join('');
   vPiede(t,c)}
-// barra in basso: totale, la mia parte con i tavoli e quanto resta agli altri gruppi
-let restoAperto=false;
+// barra in basso: totale, la mia parte e quanto resta agli altri gruppi; "io" e "resto" aprono il dettaglio sopra la barra
+let pannello='';
 const mio=t=>cfg.io?t.persone.findIndex(p=>norm(p.nome)===norm(cfg.io)):-1;
-function vPiede(t,c){const i=c.assegnate===c.n?mio(t):-1,D=t.divTratte,cella=(n,v)=>`<span><small>${n}</small><b>${v}</b></span>`;let h=cella('Totale',eur(c.tot)),r='';
-  if(i>=0){const altri=t.persone.map((p,j)=>({p,q:c.quote[j]})).filter((x,j)=>j!==i),resto=eur(r2(altri.reduce((a,x)=>a+x.q,0)));h+=cella(e(t.persone[i].nome),eur(r2(c.quote[i]+c.tav)));
-    if(altri.length>1){h+=`<button type="button" data-do="resto" aria-expanded="${restoAperto}" aria-controls="resto"><small>Restante</small><b>${resto}</b></button>`;r=altri.map(({p,q})=>`<li><span>${e(p.nome||'Senza nome')}${numP(p)>1?`, ${persN(numP(p))}`:''}</span><b>${eur(q)}</b></li>`).join('')}else h+=cella('Restante',resto)}
+function vPiede(t,c){const i=c.assegnate===c.n?mio(t):-1,D=t.divTratte,cella=(n,v)=>`<span><small>${n}</small><b>${v}</b></span>`,righe={},riga=(n,v)=>`<li><span>${n}</span><b>${eur(v)}</b></li>`;
+  const tasto=(k,n,v)=>`<button type="button" data-do="pannello" data-p="${k}" aria-expanded="${pannello===k}" aria-controls="pannello"><small>${n}</small><b>${v}</b></button>`;let h=cella('Totale',eur(c.tot));
+  if(i>=0){const altri=t.persone.map((p,j)=>({p,q:c.quote[j]})).filter((x,j)=>j!==i),resto=eur(r2(altri.reduce((a,x)=>a+x.q,0))),somma=r2(c.quote[i]+c.tav);
+    righe.io=riga('Viaggio',c.quote[i])+(c.tav?riga('Tavoli',c.tav):'')+riga('Totale da pagare',somma);h+=tasto('io',e(t.persone[i].nome),eur(somma));
+    if(altri.length>1){righe.resto=altri.map(({p,q})=>riga(e(p.nome||'Senza nome')+(numP(p)>1?`, ${persN(numP(p))}`:''),q)).join('');h+=tasto('resto','Restante',resto)}else h+=cella('Restante',resto)}
   else if(D&&!cfg.io)h+='<button type="button" data-do="ionome">Scrivi il tuo nome</button>';else if(!D&&c.n)h+=cella('A testa',eur(c.testa));
-  if(!r)restoAperto=false;$('#piede').innerHTML=`<ul id="resto" class="w"${restoAperto?'':' hidden'}>${r}</ul><div class="w">${h}</div>`}
+  if(!righe[pannello])pannello='';$('#piede').innerHTML=`<ul id="pannello" class="w"${pannello?'':' hidden'}>${righe[pannello]||''}</ul><div class="w">${h}</div>`}
 // chi usa l'app: con la divisione per tratte il suo gruppo c'è sempre
 function mettiIo(t){if(!cfg.io||mio(t)>=0)return;const v=t.persone.find(p=>!p.nome?.trim());if(v){v.nome=cfg.io;return}const u=[...viaggi.values()].filter(g=>!g.esempio).sort((a,b)=>(b.agg||0)-(a.agg||0)).map(g=>g.persone[mio(g)]).find(Boolean);t.persone.unshift({id:uid(),nome:cfg.io,num:u?numP(u):1,modo:'esatta',man:null})}
 function popupIo(id,da){const d=finestra(`<form novalidate class="mp"><h2 id="dlg-t">Il tuo nome</h2><p class="mut small">Con la divisione per tratte ti aggiungo da solo, e in basso vedi quanto spendi tu, tavoli compresi.</p><label>Nome<input id="io-n" value="${e(cfg.io||'')}" autocomplete="off" maxlength="60" enterkeyhint="done" list="nomi"></label><p class="bad small" role="alert"></p><div class="row"><button class="pri">Salva</button><button type="button" id="io-no">Annulla</button></div></form>`,da);
@@ -366,7 +368,7 @@ document.addEventListener('click',async v=>{const b=v.target.closest('[data-do]'
     case'tsvia':{const prima=salvate();setCfg({tratteSalvate:prima.filter(x=>x.id!==d.i)});disegna();avviso('Tratta eliminata',()=>{setCfg({tratteSalvate:prima});if(vista()==='foglio')disegna()});break}
     case'divt':t.divTratte=!!d.v;if(d.v)mettiIo(t);dopo(t);$('#'+b.id)?.focus({preventScroll:true});if(d.v&&!cfg.io)popupIo(t.id,$('#'+b.id));break;
     case'ionome':popupIo(t?.id,b);break;
-    case'resto':restoAperto=!restoAperto;ricalcola(t);$('[data-do=resto]')?.focus();break;
+    case'pannello':pannello=pannello===d.p?'':d.p;ricalcola(t);$(`[data-p=${d.p}]`)?.focus();break;
     case'paga':{const x=t[d.l].find(x=>x.id===d.i);if(!x)break;const S=new Set(paganti(t,x).map(p=>p.id));S.has(d.g)?S.delete(d.g):S.add(d.g);if(!S.size){avviso('Almeno un gruppo deve pagare questa spesa. Prima accendine un altro.');break}
       x.no=t.persone.filter(p=>!S.has(p.id)).map(p=>p.id);tocca(t);ricalcola(t);$('#'+b.id)?.focus({preventScroll:true});break}
     case'tipo':{const x=t.tratte.find(x=>x.id===d.i);if(!x)break;scegliTipo(x,b);tocca(t);ricalcola(t);break}
@@ -394,9 +396,9 @@ document.addEventListener('click',async v=>{const b=v.target.closest('[data-do]'
     case'vocevia':{const k=d.l,prima=voci(k);setCfg({[ELENCHI[k].cfg]:prima.filter(x=>x!==d.i)});disegna();avviso('Voce eliminata',()=>{setCfg({[ELENCHI[k].cfg]:prima});if(vista()==='foglio')disegna()});break}
     case'delst':{const s=storico.get(bozza.id);storico.delete(s.id);setCfg({daSalvare:true});elimina('storico/'+s.id);bozza=null;disegna();avviso('Alloggio eliminato',()=>{toccaStorico(s);disegna()});break}
   }});
-const chiudiResto=()=>{restoAperto=false;$('#resto').hidden=true;$('[data-do=resto]')?.setAttribute('aria-expanded',false)};
-document.addEventListener('click',v=>{if(restoAperto&&v.target.isConnected&&!v.target.closest('#piede'))chiudiResto()});
-document.addEventListener('keydown',v=>{if(restoAperto&&v.key==='Escape'){chiudiResto();$('[data-do=resto]')?.focus()}});
+const chiudiPannello=()=>{const b=$(`[data-p=${pannello}]`);pannello='';$('#pannello').hidden=true;b?.setAttribute('aria-expanded',false);return b};
+document.addEventListener('click',v=>{if(pannello&&v.target.isConnected&&!v.target.closest('#piede'))chiudiPannello()});
+document.addEventListener('keydown',v=>{if(pannello&&v.key==='Escape')chiudiPannello()?.focus()});
 addEventListener('hashchange',disegna);
 addEventListener('visibilitychange',()=>{if(document.hidden&&sporchi.size&&db){clearTimeout(tDb);svuota()}});
 

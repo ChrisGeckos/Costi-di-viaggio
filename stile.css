@@ -61,6 +61,7 @@ body[data-s=r]{--campo:var(--ros);--macchia:light-dark(#b81f14,#a92117);--su:#ff
 .itr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.itr .dur,.itr .tutta{grid-column:1/-1}.itr input:not([type=checkbox]){width:100%;min-width:0}
 dialog .fondo{position:sticky;bottom:-22px;background:var(--bg);margin:8px -22px -22px;padding:12px 22px 22px}.scelte button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:var(--dk)}.scelte button[aria-pressed=true] .mut{color:inherit}.ds>*{display:block}.scelte{margin-top:10px}.scelte li+li{margin-top:8px}.scelte button{width:100%;text-align:left;display:grid;justify-content:start;justify-items:start;padding:12px 16px;gap:2px;background:var(--soft);overflow-wrap:anywhere}.az{display:flex;gap:8px}.voci li:has(.az){flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:12px}.voci li:has(.az)>span:first-child{flex:1 1 220px}
 #contr{border-radius:14px;padding:12px 16px;margin:14px 0 0;max-width:none;font-weight:500}#contr.no{border:2px solid var(--bad);color:var(--bad)}#contr.si{border:1px solid var(--line);color:var(--mut)}
+.apm{display:grid;gap:10px;margin:14px 0 18px}.apm .btn{justify-content:center;text-align:center;overflow-wrap:anywhere}
 #perc .lk{background:var(--bg)}#perc .lk .no{flex:1;display:grid;padding:13px 14px;color:var(--mut)}#perc .no span{color:var(--bad);text-decoration:none}.mp label{margin-top:12px}.mp input[data-k]{text-align:left}
 .box{background:var(--soft);border-radius:18px;padding:16px;margin-bottom:14px}
 .voto{display:inline-flex}.voto button{border:0;background:none;padding:0;width:44px;font-size:30px;color:light-dark(#cfc7b9,#574d3c)}.voto button.on{color:light-dark(#e09a00,#ffc928)}
@@ -93,4 +94,4 @@ dialog{border:0;border-radius:20px;padding:22px;width:min(420px,calc(100vw - 32p
 @media(min-width:760px){header nav a{flex:none}}
 @media(max-width:379px){nav a{font-size:12px;padding-inline:2px}header button{padding:8px 10px}header b{font-size:15px}}
 /* fiera in evidenza, compatta: il geco sta accanto al pulsante */
-.evid{padding-top:10px;padding-bottom:22px}.evid h1{font-size:clamp(31px,8.4vw,42px);margin-bottom:4px}.evid .st-ev{font-weight:700;margin:4px 0 14px}.evid .geco{position:absolute;right:max(16px,calc(50vw - 430px + max(16px,3vw)));bottom:16px;width:min(170px,42%);margin:0}
+.evid{padding-top:10px;padding-bottom:22px}.evid h1{font-size:clamp(31px,8.4vw,42px);margin-bottom:4px}.evid .st-ev{font-weight:700;margin:4px 0 14px}.evid .geco{position:absolute;right:max(16px,calc(50vw - 430px + max(16px,3vw)));bottom:16px;width:min(170px,33%);margin:0}.evid .row{position:relative;z-index:1}

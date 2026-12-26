@@ -80,7 +80,7 @@ function manca(t){const m=[],c=calc(t);
   if(!t.alloggi.some(a=>a.nome)){if(!t.noall)m.push(['Alloggio','alloggio'])}else if(t.alloggi.some(a=>a.nome&&a.costo==null))m.push(['Costo dell\'alloggio','alloggio']);
   if(t.divTratte==null)m.push(['Come dividere','quote']);else if(!t.persone.length)m.push(['Partecipanti','quote']);else if(c.assegnate!==c.n)m.push([c.assegnate<c.n?`Assegnare ${persN(c.n-c.assegnate)}`:'Persone assegnate in più','quote']);else if(c.tot&&c.diff<0)m.push([`Quote: mancano ${eur(-c.diff)}`,'quote']);return m}
 // viaggio aperto ma mai compilato
-const vuoto=t=>statoDi(t)==='r'&&!t.note&&!t.noall&&!t.altre.length&&!t.persone.length&&!t.quanti&&!t.prezzo&&!t.consumo&&!t.tratte.some(x=>x.km||x.ped||x.ore||x.min||x.tipo||x.da||x.a&&x.a!=='Fiera')&&!t.partenza&&!t.indFiera&&!t.mapFiera&&!t.tavoli&&!t.alloggi.some(a=>a.nome||a.costo||a.tasse||a.pren||a.note||a.ind||a.tel||a.paga||a.map||a.dalA||a.alA||a.pagato||a.dataPag||a.canc);
+const vuoto=t=>statoDi(t)==='r'&&!t.maps?.length&&!t.note&&!t.noall&&!t.altre.length&&!t.persone.length&&!t.quanti&&!t.prezzo&&!t.consumo&&!t.tratte.some(x=>x.km||x.ped||x.ore||x.min||x.tipo||x.da||x.a&&x.a!=='Fiera')&&!t.partenza&&!t.indFiera&&!t.mapFiera&&!t.tavoli&&!t.alloggi.some(a=>a.nome||a.costo||a.tasse||a.pren||a.note||a.ind||a.tel||a.paga||a.map||a.dalA||a.alA||a.pagato||a.dataPag||a.canc);
 const TAB={v:'App viaggi',t:'App tratte',a:'App alloggi',l:'App link',b:'App blocchi'};
 const cella=v=>typeof v==='string'&&/^[=+@-]/.test(v)?' '+v:v??'';
 // indirizzo digitato a mano -> URL http(s) oppure ''

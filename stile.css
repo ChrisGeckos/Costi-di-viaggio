@@ -68,6 +68,9 @@ dialog .fondo{position:sticky;bottom:-22px;background:var(--bg);margin:8px -22px
 .leg[data-t=a]:before,.pal[data-t=a]{background:var(--ver)}.leg[data-t=r]:before,.pal[data-t=r]{background:var(--ros)}.leg[data-t=s]:before,.pal[data-t=s]{background:var(--yel)}
 .tipo button[data-v=a][aria-pressed=true]{background:var(--ver);border-color:var(--ver);color:#fff}.tipo button[data-v=r][aria-pressed=true]{background:var(--ros);border-color:var(--ros);color:#fff}
 .pal{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+#piede .w>*{display:grid;align-content:center;min-width:0}#piede div.w{padding-block:8px;min-height:60px;align-items:center}#piede small{font-size:13px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#piede b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}#piede div.w>:last-child:not(:first-child){text-align:right}
+#piede button{background:none;color:#fff;border:1px solid #8b8272;border-radius:12px;padding:4px 12px;min-height:44px}#piede button small:after{content:" ▴"}#piede [aria-expanded=true] small:after{content:" ▾"}
+#piede ul.w{list-style:none;margin:0 auto;padding-block:8px 0;display:block;max-height:50vh;overflow:auto}#piede ul.w li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #4a4335}#piede ul.w span{overflow-wrap:anywhere;min-width:0}#piede ul[hidden]{display:none}
 #perc .lk{background:var(--bg)}#perc .lk .no{flex:1;display:grid;padding:13px 14px;color:var(--mut)}#perc .no span{color:var(--bad);text-decoration:none}.mp label{margin-top:12px}.mp input[data-k]{text-align:left}
 .box{background:var(--soft);border-radius:18px;padding:16px;margin-bottom:14px}
 .voto{display:inline-flex}.voto button{border:0;background:none;padding:0;width:44px;font-size:30px;color:light-dark(#cfc7b9,#574d3c)}.voto button.on{color:light-dark(#e09a00,#ffc928)}

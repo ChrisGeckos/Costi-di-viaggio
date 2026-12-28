@@ -91,7 +91,7 @@ body:has(#piede:not([hidden])) nav{display:none}
 #ediz li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0}#ediz li+li{border-top:1px solid var(--line)}#ediz li:last-child{padding-bottom:0}#ediz li button{flex:none;background:var(--bg)}#ediz li div{min-width:0;overflow-wrap:anywhere}
 .fiera{display:grid;width:100%;border:2px solid;border-radius:16px;margin-bottom:10px;color:var(--ink);text-align:left;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;padding:10px 12px 10px 10px;font-weight:400;align-items:center;justify-content:stretch}
 .giorno{background:var(--soft);border-radius:14px;text-align:center;padding:7px 0 6px;font-size:14px;line-height:1.15}.giorno b{display:block;font-size:22px;font-weight:700}
-.fiera .c{font-size:18px;font-weight:500}.fiera .t{font-weight:700;font-variant-numeric:tabular-nums}
+.fiera .c{font-size:18px;font-weight:500}.fiera{min-height:85px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fiera .t{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
 .st{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}.st .r{text-align:right;font-variant-numeric:tabular-nums}.st .r .btn,.st .r button{margin-top:6px}
 .nuova{display:grid;gap:10px}.nuova input,dialog input{text-align:left}
 .rap{display:grid;gap:12px}.ris{display:grid;gap:2px;background:var(--soft);border-radius:14px;padding:12px 16px;margin:16px 0 14px;min-height:82px;align-content:center}.ris b{font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}.ris b:empty{display:none}

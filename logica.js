@@ -112,8 +112,9 @@ const GIORNI=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì'
 const dataBreve=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return'';const[y,m,g]=s.split('-');return`${+g} ${MESI[m-1]} ${y}`};
 const dataLunga=s=>dataBreve(s)&&`${GIORNI[new Date(s+'T00:00Z').getUTCDay()]} ${dataBreve(s)}`;
 const cercaMaps=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s);
-const mappaAll=(a,citta)=>indirizzo(a.map)||((a.ind||'').trim()?cercaMaps(luogoAll(a,citta)):'');
-const mappaFiera=t=>indirizzo(t.mapFiera)||((t.indFiera||'').trim()?cercaMaps(luogoAll({ind:t.indFiera},t.citta)):'');
+// la mappa si cerca dall'indirizzo; il link incollato in passato vale solo se l'indirizzo manca
+const mappaAll=(a,citta)=>(a.ind||'').trim()?cercaMaps(luogoAll(a,citta)):indirizzo(a.map);
+const mappaFiera=t=>(t.indFiera||'').trim()?cercaMaps(luogoAll({ind:t.indFiera},t.citta)):indirizzo(t.mapFiera);
 const CANC={no:'Non rimborsabile',si:'Gratuita'};
 const testoCanc=a=>a.canc==='si'?'Gratuita'+(a.cancEntro?` fino al ${dataBreve(a.cancEntro)}`:''):CANC[a.canc]||'';
 const periodo2=a=>[dataBreve(a.dalA),dataBreve(a.alA)].filter(Boolean).join(' – ');
@@ -129,6 +130,7 @@ function tabelle(viaggi,storico,link=[]){viaggi=[...viaggi];const v=[['ID viaggi
   const b=[['ID viaggio','Anno','Dal','Blocco 1','Blocco 2'],...viaggi.filter(g=>!g.esempio&&!vuoto(g)).map(g=>{const j=JSON.stringify(impagina(g));return[g.id,(g.dal||'').slice(0,4)||'Senza data',g.dal||'','|'+j.slice(0,45000),'|'+j.slice(45000,90000)]})];
   const l=[['ID link','Nome','Indirizzo','Dati app (non modificare)'],...[...link].map(x=>[x.id,x.nome,x.url,JSON.stringify(x)])];
   return{b,l:l.map(r=>r.map(cella)),v:v.map(r=>r.map(cella)),t:t.map(r=>r.map(cella)),a:a.map(r=>r.map(cella))}}
+const nottiTra=(dal,al)=>{const n=dal&&al?Math.round((Date.parse(al)-Date.parse(dal))/864e5):0;return n>0?n:null};
 const aNotte=x=>x.notti?r2(((x.costo||0)+(x.tasse||0))/x.notti):null;
 const eur=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',useGrouping:'always'}).format(n||0);
 const it=(n,d=2)=>n==null||Number.isNaN(n)?'':new Intl.NumberFormat('it-IT',{maximumFractionDigits:d,useGrouping:false}).format(n);
